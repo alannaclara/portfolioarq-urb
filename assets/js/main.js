@@ -107,7 +107,23 @@
     return Promise.resolve(fallback());
   }
 
+  /* O estilo do aviso fica aqui no JS para não depender do style.css (que pode estar em cache) */
+  var TOAST_CSS =
+    '.toast{position:fixed;left:50%;bottom:max(28px,env(safe-area-inset-bottom));z-index:2147483000;' +
+    'max-width:calc(100vw - 32px);padding:14px 24px;border-radius:999px;background:#f3f1ec;color:#0c2a2f;' +
+    'font:500 13px/1.4 Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.03em;' +
+    'white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 24px 48px -20px rgba(0,0,0,.45),0 0 0 1px rgba(12,42,47,.12);' +
+    'opacity:0;transform:translate(-50%,16px);pointer-events:none;' +
+    'transition:opacity .4s cubic-bezier(.76,0,.24,1),transform .6s cubic-bezier(.16,1,.3,1)}' +
+    '.toast.is-visible{opacity:1;transform:translate(-50%,0)}';
+
   function showToast(msg) {
+    if (!document.getElementById('toast-style')) {
+      var st = document.createElement('style');
+      st.id = 'toast-style';
+      st.textContent = TOAST_CSS;
+      document.head.appendChild(st);
+    }
     var t = $('.toast');
     if (!t) {
       t = document.createElement('div');
@@ -117,6 +133,8 @@
       document.body.appendChild(t);
     }
     t.textContent = msg;
+    t.classList.remove('is-visible');
+    void t.offsetWidth; // reinicia a transição se clicar de novo
     t.classList.add('is-visible');
     clearTimeout(t._hide);
     t._hide = setTimeout(function () { t.classList.remove('is-visible'); }, 2800);
@@ -717,7 +735,14 @@
     playIntro();
   }
 
-  ScrollTrigger.refresh();
+  // Lenis precisa recalcular a altura da página depois que as seções fixadas (pin) foram criadas,
+  // senão links com #âncora perto do fim da página param antes do lugar certo.
+  function syncScroll() {
+    ScrollTrigger.refresh();
+    if (lenis && lenis.resize) lenis.resize();
+  }
+
+  syncScroll();
   if (hash) {
     scrollToTarget(hash, true);
     setTimeout(revealPassed, 60);
@@ -726,7 +751,8 @@
   (usedLoader ? runLoader() : runEnter()).then(afterIntro);
 
   window.addEventListener('load', function () {
-    ScrollTrigger.refresh();
+    syncScroll();
     if (hash) { scrollToTarget(hash, true); setTimeout(revealPassed, 60); }
   });
+  if (lenis) ScrollTrigger.addEventListener('refresh', function () { lenis.resize(); });
 })();

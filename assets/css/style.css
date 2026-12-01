@@ -230,21 +230,7 @@ html.lenis, html.lenis body { height: auto; }
   [data-cursor] { cursor: pointer; }
 }
 
-/* ---------- Aviso (e-mail copiado) ---------- */
-.toast {
-  position: fixed; left: 50%; bottom: 28px; z-index: 125;
-  max-width: calc(100vw - 32px);
-  padding: 14px 24px;
-  border-radius: 999px;
-  background: var(--paper); color: var(--ink);
-  font-size: 13px; font-weight: 500; letter-spacing: .03em;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  box-shadow: 0 24px 48px -20px rgba(0, 0, 0, .45);
-  opacity: 0; transform: translate(-50%, 16px);
-  pointer-events: none;
-  transition: opacity .4s var(--ease), transform .6s var(--ease-out);
-}
-.toast.is-visible { opacity: 1; transform: translate(-50%, 0); }
+/* Aviso "e-mail copiado": estilo injetado por main.js (showToast) */
 
 /* ---------- Loader ---------- */
 .loader {
