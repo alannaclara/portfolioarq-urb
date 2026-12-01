@@ -38,6 +38,8 @@ git push
 
 O GitHub Pages atualiza o site em 1–2 minutos.
 
+Se alterar `style.css` ou `main.js`, troque também o número de versão no fim dos links (`?v=20261201-4`) nos 4 arquivos `.html`. Assim os visitantes recebem os arquivos novos na hora, em vez da cópia antiga guardada pelo navegador.
+
 ## Publicar (grátis)
 
 - **Netlify Drop:** acesse app.netlify.com/drop e arraste esta pasta inteira. O site fica no ar em segundos.
