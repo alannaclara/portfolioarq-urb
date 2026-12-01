@@ -88,6 +88,52 @@
     tick(); setInterval(tick, 15000);
   }
 
+  /* E-mail: além de abrir o app de e-mail (mailto), copia o endereço e mostra um aviso.
+     Sem app de e-mail configurado, o mailto não faz nada — a cópia garante que funcione. */
+  function copyText(text) {
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed'; ta.style.opacity = '0'; ta.style.top = '0';
+      document.body.appendChild(ta); ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      return ok;
+    }
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text).then(function () { return true; }, function () { return fallback(); });
+    }
+    return Promise.resolve(fallback());
+  }
+
+  function showToast(msg) {
+    var t = $('.toast');
+    if (!t) {
+      t = document.createElement('div');
+      t.className = 'toast';
+      t.setAttribute('role', 'status');
+      t.setAttribute('aria-live', 'polite');
+      document.body.appendChild(t);
+    }
+    t.textContent = msg;
+    t.classList.add('is-visible');
+    clearTimeout(t._hide);
+    t._hide = setTimeout(function () { t.classList.remove('is-visible'); }, 2800);
+  }
+
+  function initCopyEmail() {
+    $$('a[href^="mailto:"]').forEach(function (a) {
+      a.setAttribute('title', 'Clique para copiar o e-mail');
+      a.addEventListener('click', function () {
+        var email = a.getAttribute('href').replace(/^mailto:/i, '').split('?')[0];
+        copyText(email).then(function (ok) {
+          showToast(ok ? 'E-mail copiado: ' + email : email);
+        });
+      });
+    });
+  }
+
   function initTopButtons() {
     $$('[data-top]').forEach(function (b) { b.addEventListener('click', function () { scrollToTarget(0); }); });
   }
@@ -234,7 +280,7 @@
   if (!hasGSAP) {
     html.classList.remove('show-loader', 'is-entering');
     store.set('acm-visited', '1'); store.del('acm-nav'); store.del('acm-label');
-    initYear(); initClock(); initMenu(); initLightbox(); initHeader(); initTopButtons();
+    initYear(); initClock(); initMenu(); initLightbox(); initHeader(); initTopButtons(); initCopyEmail();
     document.addEventListener('click', function (e) {
       var a = e.target.closest('a[href^="#"]');
       if (a && a.getAttribute('href').length > 1) closeMenu();
@@ -647,6 +693,7 @@
   initLightbox();
   initHeader();
   initTopButtons();
+  initCopyEmail();
   initCursor();
   initMagnetic();
 
